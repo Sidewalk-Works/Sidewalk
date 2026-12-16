@@ -83,3 +83,5 @@ pnpm --filter @sidewalk/mobile lint
 pnpm --filter @sidewalk/mobile typecheck
 pnpm --filter @sidewalk/mobile test
 ```
+
+See [the release runbook](../../docs/mobile-release.md) for versioning, build, submit and rollback.

@@ -9,6 +9,9 @@
       "adaptiveIcon": {
         "backgroundColor": "#ffffff"
       }
-    }
+    },
+    "plugins": [
+      "@sentry/react-native/expo"
+    ]
   }
 }
