@@ -83,3 +83,17 @@ pnpm --filter @sidewalk/mobile lint
 pnpm --filter @sidewalk/mobile typecheck
 pnpm --filter @sidewalk/mobile test
 ```
+
+## Transport security
+
+Release builds stop at startup unless `EXPO_PUBLIC_API_URL` is `https`. Android
+cleartext traffic is off, so Android development needs an https tunnel or a
+local override of `usesCleartextTraffic`.
+
+Certificate pinning is optional and not set up. To add it, pin the API's public
+key with a config plugin such as `react-native-ssl-public-key-pinning`, ship a
+backup pin, and plan rotation before the certificate changes.
+
+## Performance
+
+See [docs/mobile-performance.md](../../docs/mobile-performance.md).

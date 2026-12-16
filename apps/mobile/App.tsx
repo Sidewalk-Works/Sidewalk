@@ -1,7 +1,13 @@
+import { useEffect } from "react";
+import { markInteractive } from "./src/utils/startup";
 import { StatusBar } from "expo-status-bar";
 import { StyleSheet, Text, View } from "react-native";
 
 export default function App() {
+  useEffect(() => {
+    markInteractive();
+  }, []);
+
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Sidewalk</Text>
