@@ -9,6 +9,8 @@ async function mount(overrides: Partial<MobileClient>) {
   const storage = createMemoryStorage();
   storage.setItem(SESSION_KEY, 'u1');
   const client: MobileClient = {
+    categories: jest.fn().mockResolvedValue([]),
+    createReport: jest.fn(),
     me: jest.fn().mockResolvedValue(user),
     login: jest.fn().mockResolvedValue(user),
     logout: jest.fn().mockResolvedValue(undefined),

@@ -83,3 +83,5 @@ pnpm --filter @sidewalk/mobile lint
 pnpm --filter @sidewalk/mobile typecheck
 pnpm --filter @sidewalk/mobile test
 ```
+
+See [end-to-end tests](docs/e2e.md).

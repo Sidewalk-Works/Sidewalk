@@ -1,28 +1,22 @@
 import { StatusBar } from "expo-status-bar";
-import { StyleSheet, Text, View } from "react-native";
+import { createMobileClient } from "./src/api/mobileClient";
+import { AuthProvider, useAuth } from "./src/features/auth/AuthProvider";
+import { SignInScreen } from "./src/features/auth/SignInScreen";
+import { CreateReportScreen } from "./src/features/reports/CreateReportScreen";
+
+const client = createMobileClient(process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:4000");
+
+function Screens() {
+  const { status } = useAuth();
+  if (status === "loading") return null;
+  return status === "signedIn" ? <CreateReportScreen client={client} /> : <SignInScreen />;
+}
 
 export default function App() {
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Sidewalk</Text>
-      <Text style={styles.subtitle}>Mobile foundation</Text>
+    <AuthProvider client={client}>
+      <Screens />
       <StatusBar style="auto" />
-    </View>
+    </AuthProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center"
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: "600"
-  },
-  subtitle: {
-    marginTop: 8,
-    color: "#666"
-  }
-});
