@@ -83,3 +83,23 @@ pnpm --filter @sidewalk/mobile lint
 pnpm --filter @sidewalk/mobile typecheck
 pnpm --filter @sidewalk/mobile test
 ```
+
+## EAS builds
+
+Run `npx eas-cli login` and `npx eas-cli init` once, then from `apps/mobile`:
+
+```bash
+npx eas-cli build --profile development --platform all
+npx eas-cli build --profile preview --platform all
+npx eas-cli build --profile production --platform all
+```
+
+Set `EXPO_PUBLIC_API_URL` for each EAS environment in the Expo dashboard. Do not
+commit it to `eas.json`. Each profile publishes to the channel of the same name.
+
+## API contract
+
+`contracts/api-snapshot.json` lists the API routes the app uses, and
+`contract.test.ts` checks them against the API source. To update it, start the
+API with Swagger enabled, read `/api/docs-json`, copy the paths the app now uses,
+and commit the change together with the app code that needs it.

@@ -31,19 +31,26 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Typecheck
+      - name: Typecheck (reproduce with pnpm --filter @sidewalk/mobile typecheck)
         run: pnpm --filter @sidewalk/mobile typecheck
 
       - name: Lint
         run: pnpm --filter @sidewalk/mobile lint
 
       - name: Test
-        run: pnpm --filter @sidewalk/mobile test
+        run: pnpm --filter @sidewalk/mobile test --coverage
 
-      - name: Expo doctor
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-coverage
+          path: apps/mobile/coverage
+
+      - name: Expo doctor (run npx expo-doctor in apps/mobile to reproduce)
         run: npx expo-doctor
         working-directory: apps/mobile
 
-      - name: Expo export smoke (iOS)
-        run: npx expo export --platform ios
+      - name: Expo export for all platforms (run npx expo export in apps/mobile to reproduce)
+        run: npx expo export --platform all
         working-directory: apps/mobile

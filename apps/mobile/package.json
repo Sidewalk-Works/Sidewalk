@@ -18,7 +18,8 @@
     "expo": "^56.0.12",
     "expo-status-bar": "^56.0.4",
     "react": "^19.2.3",
-    "react-native": "^0.86.0"
+    "react-native": "^0.86.0",
+    "expo-dev-client": "~56.0.0"
   },
   "devDependencies": {
     "@types/jest": "^29.5.14",
@@ -35,7 +36,28 @@
   "jest": {
     "preset": "jest-expo",
     "testMatch": [
-      "<rootDir>/src/__tests__/**/*.test.ts?(x)"
+      "<rootDir>/src/**/__tests__/**/*.test.ts?(x)"
+    ],
+    "collectCoverageFrom": [
+      "src/**/*.{ts,tsx}",
+      "!src/**/__tests__/**"
+    ],
+    "coverageReporters": [
+      "text-summary",
+      "lcov"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "lines": 50,
+        "statements": 50,
+        "functions": 40,
+        "branches": 40
+      }
+    },
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "fixtures",
+      "/src/services/__tests__/"
     ]
   }
 }
