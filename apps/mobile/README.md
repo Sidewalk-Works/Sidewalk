@@ -83,3 +83,5 @@ pnpm --filter @sidewalk/mobile lint
 pnpm --filter @sidewalk/mobile typecheck
 pnpm --filter @sidewalk/mobile test
 ```
+
+See [mobile architecture](../../docs/mobile-architecture.md) and [CONTRIBUTING](../../CONTRIBUTING.md).

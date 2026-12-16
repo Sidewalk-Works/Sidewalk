@@ -44,8 +44,8 @@ const defaultIsOnline = () => {
 };
 
 const defaultSubscribeOnline = (listener: () => void) => {
-  const target: any = typeof window !== 'undefined' ? window : globalThis;
-  if (target?.addEventListener) {
+  const target = (typeof window !== 'undefined' ? window : globalThis) as unknown as Partial<EventTarget>;
+  if (target.addEventListener) {
     target.addEventListener('online', listener);
     return () => target.removeEventListener?.('online', listener);
   }
