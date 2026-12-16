@@ -18,7 +18,12 @@
     "expo": "^56.0.12",
     "expo-status-bar": "^56.0.4",
     "react": "^19.2.3",
-    "react-native": "^0.86.0"
+    "react-native": "^0.86.0",
+    "expo-updates": "~56.0.28",
+    "expo-camera": "~56.0.0",
+    "expo-location": "~56.0.26",
+    "expo-image-picker": "~56.0.25",
+    "expo-notifications": "~56.0.26"
   },
   "devDependencies": {
     "@types/jest": "^29.5.14",
