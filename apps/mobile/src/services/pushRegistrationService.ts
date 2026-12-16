@@ -1,3 +1,5 @@
+import { getStorage } from '../storage/storage';
+
 export type PushPermissionStatus = 'granted' | 'denied' | 'default';
 
 export interface PushRegistrationData {
@@ -27,8 +29,7 @@ const STORAGE_KEY = 'sidewalk_push_registration_v1';
 const OPT_OUT_KEY = 'sidewalk_push_opt_out_v1';
 
 export function getStoredRegistration(): PushRegistrationState | null {
-  if (typeof localStorage === 'undefined') return null;
-  const raw = localStorage.getItem(STORAGE_KEY);
+  const raw = getStorage().getItem(STORAGE_KEY);
   if (!raw) return null;
   try {
     return JSON.parse(raw) as PushRegistrationState;
@@ -38,29 +39,20 @@ export function getStoredRegistration(): PushRegistrationState | null {
 }
 
 export function saveRegistration(state: PushRegistrationState): void {
-  if (typeof localStorage !== 'undefined') {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  }
+  getStorage().setItem(STORAGE_KEY, JSON.stringify(state));
 }
 
 export function clearRegistration(): void {
-  if (typeof localStorage !== 'undefined') {
-    localStorage.removeItem(STORAGE_KEY);
-    localStorage.removeItem(OPT_OUT_KEY);
-  }
+  getStorage().removeItem(STORAGE_KEY);
+  getStorage().removeItem(OPT_OUT_KEY);
 }
 
 export function getOptOutState(): boolean {
-  if (typeof localStorage !== 'undefined') {
-    return localStorage.getItem(OPT_OUT_KEY) === 'true';
-  }
-  return false;
+  return getStorage().getItem(OPT_OUT_KEY) === 'true';
 }
 
 export function setOptOutState(optedOut: boolean): void {
-  if (typeof localStorage !== 'undefined') {
-    localStorage.setItem(OPT_OUT_KEY, String(optedOut));
-  }
+  getStorage().setItem(OPT_OUT_KEY, String(optedOut));
 }
 
 function detectPlatform(): 'ios' | 'android' | 'web' {
