@@ -19,13 +19,13 @@ export default function App() {
 
   return (
     <UpdateGate url={CONFIG_URL} version={APP_VERSION}>
-    <View style={styles.container}>
-      <Text style={styles.title}>Sidewalk</Text>
-      <Text style={styles.subtitle}>Mobile foundation</Text>
-      <AnalyticsToggle />
-      <FlagOverrides />
-      <StatusBar style="auto" />
-    </View>
+      <View style={styles.container}>
+        <Text style={styles.title}>Sidewalk</Text>
+        <Text style={styles.subtitle}>Mobile foundation</Text>
+        <AnalyticsToggle />
+        <FlagOverrides />
+        <StatusBar style="auto" />
+      </View>
     </UpdateGate>
   );
 }
