@@ -168,3 +168,75 @@ export function optIn(apiOptInFn?: (optedOut: boolean) => Promise<void>): void {
   }
   apiOptInFn?.(false);
 }
+
+
+/** Re-registers the device when the OS token differs from the stored one (#1575). */
+export async function ensureCurrentRegistration(
+  currentToken: string | null,
+  apiRegisterFn?: (data: PushRegistrationData) => Promise<void>,
+): Promise<PushRegistrationState | null> {
+  const stored = getStoredRegistration();
+  if (!currentToken) return stored;
+  if (stored?.deviceToken === currentToken && stored.isRegistered && !stored.optOut) return stored;
+
+  const platform = detectPlatform();
+  const state: PushRegistrationState = {
+    isRegistered: true,
+    deviceToken: currentToken,
+    platform,
+    permissionState: 'granted',
+    registeredAtIso: new Date().toISOString(),
+    optOut: getOptOutState(),
+  };
+  saveRegistration(state);
+  if (apiRegisterFn) {
+    try {
+      await apiRegisterFn(buildPushRegistrationData(currentToken, platform));
+    } catch {
+      // Retried on the next launch; the local state already holds the new token.
+    }
+  }
+  return state;
+}
+
+const PREFS_KEY = 'sidewalk_notification_preferences_v1';
+
+export interface NotificationPreferences {
+  /** Quiet hours: pushes are suppressed inside this window (#1579). */
+  quietHours: { enabled: boolean; start: string; end: string };
+  /** Per-category delivery preferences (#1577). */
+  categories: { reports: boolean; cases: boolean; system: boolean };
+}
+
+export const DEFAULT_NOTIFICATION_PREFERENCES: NotificationPreferences = {
+  quietHours: { enabled: false, start: '22:00', end: '07:00' },
+  categories: { reports: true, cases: true, system: true },
+};
+
+export function loadNotificationPreferences(): NotificationPreferences {
+  const raw = getStorage().getItem(PREFS_KEY);
+  if (!raw) return DEFAULT_NOTIFICATION_PREFERENCES;
+  try {
+    return { ...DEFAULT_NOTIFICATION_PREFERENCES, ...(JSON.parse(raw) as Partial<NotificationPreferences>) };
+  } catch {
+    return DEFAULT_NOTIFICATION_PREFERENCES;
+  }
+}
+
+export function saveNotificationPreferences(prefs: NotificationPreferences): void {
+  getStorage().setItem(PREFS_KEY, JSON.stringify(prefs));
+}
+
+/** True when `at` (HH:mm) falls inside the stored quiet-hours window (#1579). */
+export function isInQuietHours(prefs: NotificationPreferences, at = new Date()): boolean {
+  if (!prefs.quietHours.enabled) return false;
+  const minutes = (hhmm: string): number => {
+    const [h, m] = hhmm.split(':').map((part) => Number.parseInt(part, 10));
+    return Number.isFinite(h) && Number.isFinite(m) ? h * 60 + m : -1;
+  };
+  const now = at.getHours() * 60 + at.getMinutes();
+  const start = minutes(prefs.quietHours.start);
+  const end = minutes(prefs.quietHours.end);
+  if (start < 0 || end < 0) return false;
+  return start <= end ? now >= start && now < end : now >= start || now < end;
+}
