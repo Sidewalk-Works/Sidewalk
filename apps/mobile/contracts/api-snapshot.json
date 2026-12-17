@@ -1,0 +1,9 @@
+{
+  "source": "Hand-written from apps/api/src/auth. Regenerate from /api/docs-json: see README.",
+  "paths": {
+    "/api/v1/auth/login": ["post"],
+    "/api/v1/auth/refresh": ["post"],
+    "/api/v1/auth/logout": ["post"],
+    "/api/v1/auth/me": ["get"]
+  }
+}
