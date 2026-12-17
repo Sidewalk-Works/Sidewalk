@@ -35,11 +35,19 @@ export interface NewReport {
   clientRequestId: string;
 }
 
+export interface ProfilePatch {
+  displayName?: string;
+  email?: string;
+}
+
 export interface MobileClient {
   categories(): Promise<Category[]>;
   createReport(report: NewReport): Promise<{ reference: string }>;
   login(email: string, password: string): Promise<User>;
   me(): Promise<User>;
+  updateMe(patch: ProfilePatch): Promise<User>;
+  requestAccountDeletion(): Promise<void>;
+  requestDataExport(): Promise<void>();
   logout(): Promise<void>;
 }
 
@@ -91,8 +99,30 @@ export function createMobileClient(
     createReport: (report) => request<{ reference: string }>('/reports', 'POST', report, true),
     login: async (email, password) => (await request<{ user: User }>('/auth/login', 'POST', { email, password })).user,
     me: async () => (await request<{ user: User }>('/auth/me', 'GET', undefined, true)).user,
+    updateMe: async (patch) => {
+      validateProfilePatch(patch);
+      return (await request<{ user: User }>('/users/me', 'PATCH', patch, true)).user;
+    },
+    requestAccountDeletion: async () => {
+      await request('/users/me/deletion', 'POST', undefined, true);
+    },
+    requestDataExport: async () => {
+      await request('/users/me/export', 'POST', undefined, true);
+    },
     logout: async () => {
       await request('/auth/logout', 'POST');
     },
   };
+}
+
+
+/** Field-level validation shared by every profile edit form (#1597). */
+export function validateProfilePatch(patch: ProfilePatch): void {
+  if (patch.displayName !== undefined) {
+    const name = patch.displayName.trim();
+    if (name.length < 2 || name.length > 80) throw new Error('Display name must be 2-80 characters');
+  }
+  if (patch.email !== undefined && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(patch.email.trim())) {
+    throw new Error('Enter a valid email address');
+  }
 }
