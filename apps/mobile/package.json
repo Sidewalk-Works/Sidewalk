@@ -23,6 +23,7 @@
     "expo-constants": "~56.0.27"
   },
   "devDependencies": {
+    "@testing-library/react-native": "^13.2.0",
     "@types/jest": "^29.5.14",
     "@types/react": "^19.2.3",
     "babel-preset-expo": "^56.0.15",
@@ -41,7 +42,8 @@
   "jest": {
     "preset": "jest-expo",
     "testMatch": [
-      "<rootDir>/src/__tests__/**/*.test.ts?(x)"
+      "<rootDir>/__tests__/**/*.test.ts?(x)",
+      "<rootDir>/src/**/__tests__/**/*.test.ts?(x)"
     ]
   }
 }
