@@ -1,0 +1,11 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      expo:
+        patterns: ["expo", "expo-*", "babel-preset-expo", "jest-expo"]
+      react-native:
+        patterns: ["react", "react-native", "react-native-*", "@react-native/*"]

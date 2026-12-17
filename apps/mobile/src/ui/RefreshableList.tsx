@@ -22,6 +22,13 @@ export function RefreshableList<T>({ onRefresh, emptyTitle, emptyMessage, ...pro
 
   return (
     <FlatList
+      // Tuned for long report/case lists: cheaper first paint, smaller window,
+      // clipped off-screen rows, and bounded cell batching (#1625).
+      initialNumToRender={10}
+      maxToRenderPerBatch={10}
+      windowSize={7}
+      updateCellsBatchingPeriod={50}
+      removeClippedSubviews
       {...props}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}
       ListEmptyComponent={<EmptyState title={emptyTitle} message={emptyMessage} />}

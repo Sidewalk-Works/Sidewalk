@@ -6,6 +6,7 @@ import {
   StyleSheet,
   Switch,
   Alert,
+  Linking,
 } from 'react-native';
 import type { PushRegistrationState } from '../services/pushRegistrationService';
 
@@ -27,6 +28,20 @@ function getStatus(registrationState: PushRegistrationState | null): keyof typeo
   if (!registrationState?.isRegistered) return 'unregistered';
   if (registrationState.optOut) return 'optedOut';
   return 'registered';
+}
+
+/** System permission wording for the settings row (#1583). */
+function permissionLabel(registrationState: PushRegistrationState | null): string {
+  if (!registrationState?.isRegistered) return 'Off';
+  if (registrationState.optOut) return 'Opted out';
+  if (registrationState.permissionState === 'granted') return 'Allowed';
+  if (registrationState.permissionState === 'denied') return 'Blocked';
+  return 'Provisional';
+}
+
+/** Deep link into the OS notification settings for this app (#1581). */
+function openSystemNotificationSettings(): void {
+  void Linking.openSettings();
 }
 
 export function PushOptOutSettings({
@@ -85,6 +100,25 @@ export function PushOptOutSettings({
           </Text>
         )}
       </View>
+
+      <View style={styles.settingRow}>
+        <View style={styles.settingInfo}>
+          <Text style={styles.settingLabel}>Push permission</Text>
+          <Text style={styles.settingDescription}>
+            System permission for this device: {permissionLabel(registrationState)}
+          </Text>
+        </View>
+      </View>
+
+      <TouchableOpacity
+        accessibilityRole="link"
+        accessibilityLabel="Open system notification settings"
+        style={styles.settingRow}
+        onPress={openSystemNotificationSettings}
+        activeOpacity={0.8}
+      >
+        <Text style={styles.linkText}>Open system notification settings</Text>
+      </TouchableOpacity>
 
       {syncStatus !== 'idle' && (
         <View style={[styles.syncBox, syncStatus === 'failed' ? styles.syncBoxFailed : styles.syncBoxPending]}>
@@ -273,5 +307,9 @@ const styles = StyleSheet.create({
   },
   syncTextFailed: {
     color: '#b91c1c',
+  },
+  linkText: {
+    fontSize: 14,
+    color: '#1d4ed8',
   },
 });
