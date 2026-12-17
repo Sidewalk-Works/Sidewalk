@@ -31,7 +31,12 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Typecheck (reproduce with pnpm --filter @sidewalk/mobile typecheck)
+      - name: Dependency audit
+        run: |
+          ignore=$(grep -v '^#' apps/mobile/audit-allowlist.txt | awk 'NF {printf " --ignore %s", $1}')
+          pnpm audit --prod --audit-level high $ignore
+
+      - name: Typecheck
         run: pnpm --filter @sidewalk/mobile typecheck
 
       - name: Lint
@@ -54,3 +59,28 @@ jobs:
       - name: Expo export for all platforms (run npx expo export in apps/mobile to reproduce)
         run: npx expo export --platform all
         working-directory: apps/mobile
+
+  bundle-size:
+    name: Bundle size report
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: npx expo export --platform all --dump-sourcemap
+        working-directory: apps/mobile
+      - name: Write sizes to the job summary
+        working-directory: apps/mobile
+        run: |
+          {
+            echo '| Bundle | KB |'
+            echo '| --- | --- |'
+            find dist -name '*.hbc' -o -name '*.js' | while read -r f; do
+              echo "| ${f#dist/} | $(( $(stat -c%s "$f") / 1024 )) |"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,29 @@
+appId: works.sidewalk.mobile
+---
+- runFlow: sign-in.yaml
+- tapOn:
+    id: report-title
+- inputText: Open manhole on test street
+- tapOn:
+    id: report-description
+- inputText: The cover is missing and the hole is next to the pavement.
+- tapOn:
+    id: report-latitude
+- inputText: "6.4281"
+- tapOn:
+    id: report-longitude
+- inputText: "3.4219"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: category-roads-and-potholes
+- tapOn:
+    id: category-roads-and-potholes
+- scrollUntilVisible:
+    element:
+      id: report-submit
+- tapOn:
+    id: report-submit
+- scrollUntilVisible:
+    element:
+      text: "Report submitted: .*"

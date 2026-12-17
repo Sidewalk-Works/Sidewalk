@@ -8,6 +8,7 @@ import {
   optIn as optInService,
   getOptOutState,
 } from '../services/pushRegistrationService';
+import { useLatest } from './useLatest';
 
 type SyncStatus = 'idle' | 'pending' | 'failed';
 
@@ -44,8 +45,8 @@ const defaultIsOnline = () => {
 };
 
 const defaultSubscribeOnline = (listener: () => void) => {
-  const target: any = typeof window !== 'undefined' ? window : globalThis;
-  if (target?.addEventListener) {
+  const target = (typeof window !== 'undefined' ? window : globalThis) as unknown as Partial<EventTarget>;
+  if (target.addEventListener) {
     target.addEventListener('online', listener);
     return () => target.removeEventListener?.('online', listener);
   }
@@ -63,8 +64,10 @@ export function usePushRegistration(
   const pendingAction = useRef<PendingOptAction | null>(null);
   const mounted = useRef(true);
 
-  const isOnline = options.isOnline ?? defaultIsOnline;
+  // Read through a ref so inline option callbacks don't change what we return.
+  const latest = useLatest(options);
   const subscribeOnline = options.subscribeOnline ?? defaultSubscribeOnline;
+  const latestSubscribe = useLatest(subscribeOnline);
 
   useEffect(() => {
     mounted.current = true;
@@ -78,8 +81,8 @@ export function usePushRegistration(
 
   const flushPendingAction = useCallback(async () => {
     const action = pendingAction.current;
-    if (!action || !options.apiOptOutFn) {
-      if (action && !options.apiOptOutFn) {
+    if (!action || !latest.current.apiOptOutFn) {
+      if (action && !latest.current.apiOptOutFn) {
         pendingAction.current = null;
         if (mounted.current) {
           setSyncStatus('idle');
@@ -88,7 +91,7 @@ export function usePushRegistration(
       }
       return;
     }
-    if (!isOnline()) {
+    if (!(latest.current.isOnline ?? defaultIsOnline)()) {
       if (mounted.current) setSyncStatus('pending');
       return;
     }
@@ -99,7 +102,7 @@ export function usePushRegistration(
     }
 
     try {
-      await options.apiOptOutFn(action.optedOut);
+      await latest.current.apiOptOutFn(action.optedOut);
       if (pendingAction.current === action) {
         pendingAction.current = null;
       }
@@ -113,19 +116,19 @@ export function usePushRegistration(
         setSyncError(error instanceof Error ? error.message : 'Failed to sync push settings');
       }
     }
-  }, [isOnline, options.apiOptOutFn]);
+  }, [latest]);
 
   useEffect(() => {
-    return subscribeOnline(() => {
+    return latestSubscribe.current(() => {
       void flushPendingAction();
     });
-  }, [flushPendingAction, subscribeOnline]);
+  }, [flushPendingAction, latestSubscribe]);
 
   const register = useCallback(
     async (deviceToken: string) => {
       setIsLoading(true);
       try {
-        const result = await registerDevice(deviceToken, options.apiRegisterFn);
+        const result = await registerDevice(deviceToken, latest.current.apiRegisterFn);
         if (result.success) {
           const updated = getStoredRegistration();
           if (updated && mounted.current) setState(updated);
@@ -136,13 +139,13 @@ export function usePushRegistration(
         if (mounted.current) setIsLoading(false);
       }
     },
-    [options.apiRegisterFn],
+    [latest],
   );
 
   const unregister = useCallback(async () => {
     setIsLoading(true);
     try {
-      const result = await unregisterDevice(options.apiUnregisterFn);
+      const result = await unregisterDevice(latest.current.apiUnregisterFn);
       if (result.success && mounted.current) {
         setState(null);
       }
@@ -150,7 +153,7 @@ export function usePushRegistration(
     } finally {
       if (mounted.current) setIsLoading(false);
     }
-  }, [options.apiUnregisterFn]);
+  }, [latest]);
 
   const applyOptAction = useCallback(
     (optedOut: boolean) => {
@@ -163,7 +166,7 @@ export function usePushRegistration(
       const stored = getStoredRegistration();
       if (stored) setState({ ...stored, optOut: optedOut });
 
-      if (!options.apiOptOutFn) {
+      if (!latest.current.apiOptOutFn) {
         setSyncStatus('idle');
         setSyncError(undefined);
         return;
@@ -174,7 +177,7 @@ export function usePushRegistration(
       setSyncError(undefined);
       void flushPendingAction();
     },
-    [flushPendingAction, options.apiOptOutFn],
+    [flushPendingAction, latest],
   );
 
   const optOut = useCallback(() => {
