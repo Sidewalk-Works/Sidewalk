@@ -31,6 +31,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Dependency audit
+        run: |
+          ignore=$(grep -v '^#' apps/mobile/audit-allowlist.txt | awk 'NF {printf " --ignore %s", $1}')
+          pnpm audit --prod --audit-level high $ignore
+
       - name: Typecheck
         run: pnpm --filter @sidewalk/mobile typecheck
 
