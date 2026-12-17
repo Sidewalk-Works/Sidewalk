@@ -4,28 +4,14 @@
     "slug": "sidewalk",
     "ios": {
       "supportsTablet": true,
-      "infoPlist": {
-        "NSAppTransportSecurity": {
-          "NSAllowsArbitraryLoads": false,
-          "NSAllowsLocalNetworking": true
-        }
-      }
+      "bundleIdentifier": "works.sidewalk.mobile"
     },
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#ffffff"
       }
     },
-    "jsEngine": "hermes",
-    "plugins": [
-      [
-        "expo-build-properties",
-        {
-          "android": {
-            "usesCleartextTraffic": false
-          }
-        }
-      ]
-    ]
+    "orientation": "default",
+    "version": "0.1.0"
   }
 }

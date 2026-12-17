@@ -1,82 +1,77 @@
 # Sidewalk Mobile
 
-Expo / React Native app for Sidewalk.
+Expo / React Native app. This is an early foundation: it has a home screen and
+push-notification components, but no sign-in or report screens yet.
 
 ## Prerequisites
 
-- Node.js 20+
-- pnpm 9+ (from the repository root)
-- Expo CLI via `pnpm` / `npx expo`
-- iOS Simulator (Xcode) and/or Android Emulator (Android Studio), or Expo Go on a physical device
+- Node.js 22 and pnpm (the version in the root `package.json`)
+- Xcode with a simulator, or Android Studio with an emulator, or Expo Go
 
-## Install
+## Set up and run
 
 From the repository root:
 
 ```bash
 pnpm install
-```
-
-## Environment variables
-
-Copy the example env file:
-
-```bash
 cp apps/mobile/.env.example apps/mobile/.env
-```
-
-`apps/mobile/.env.example` defines:
-
-```env
-EXPO_PUBLIC_API_URL=http://localhost:4000
-```
-
-Set `EXPO_PUBLIC_API_URL` to the URL where the local API is reachable from the device running the app:
-
-| Platform | `EXPO_PUBLIC_API_URL` example | Notes |
-| --- | --- | --- |
-| iOS Simulator | `http://localhost:4000` | `localhost` resolves to the host machine. |
-| Android Emulator | `http://10.0.2.2:4000` | `10.0.2.2` maps to the host machine from the Android emulator. |
-| Physical device (Expo Go / dev build) | `http://<YOUR_LAN_IP>:4000` | Use your computer's LAN IP, e.g. `http://192.168.1.20:4000`. The phone and computer must be on the same network. |
-
-> `localhost` does **not** work on a physical phone or the Android emulator. Use `10.0.2.2` for Android emulator or your machine's LAN IP for physical devices.
-
-## Run the app
-
-Start the local API first (see the repository root README for API setup), then start mobile:
-
-```bash
-# from repository root
 pnpm --filter @sidewalk/mobile dev
-
-# or target a platform directly
-pnpm --filter @sidewalk/mobile ios
-pnpm --filter @sidewalk/mobile android
 ```
 
-From `apps/mobile` you can also run:
+Then press `i` (iOS), `a` (Android), or scan the QR code with Expo Go.
 
-```bash
-pnpm dev
-pnpm ios
-pnpm android
-```
+## Environment
 
-## Run against the local API
+| Variable | Meaning |
+| --- | --- |
+| `EXPO_PUBLIC_API_URL` | API base URL |
+| `EXPO_PUBLIC_CONFIG_URL` | Optional JSON with feature flags and `minimumMobileVersion` |
 
-1. Start the API and confirm it is reachable at `http://localhost:4000` on your machine.
-2. Set `EXPO_PUBLIC_API_URL` using the platform-specific value from the table above.
-3. Start Expo: `pnpm --filter @sidewalk/mobile dev`.
-4. Open the app in iOS Simulator, Android Emulator, or Expo Go.
-5. If requests fail from a physical device, verify your firewall allows inbound connections to port `4000` and that the device is on the same Wi-Fi network.
+## Networking
 
-## Push notifications and Expo Go
+The API is the NestJS app in `apps/api`, served on port 4000 under `/api/v1`
+with cookie sessions. It has no push-notification endpoints yet.
 
-- Expo Go has limited support for remote push notifications. For full push notification behavior, use a development build.
-- Permission prompts and device token behavior can differ between Expo Go, development builds, and production builds.
-- When testing push registration locally, confirm the API endpoint you register with is reachable from the selected platform using the correct `EXPO_PUBLIC_API_URL`.
+| Running on | `EXPO_PUBLIC_API_URL` |
+| --- | --- |
+| iOS Simulator | `http://localhost:4000` |
+| Android Emulator | `http://10.0.2.2:4000` |
+| Physical device | `http://<your LAN IP>:4000`, same network |
 
-## Useful scripts
+## Scripts
+
+`dev`, `ios`, `android`, `lint`, `typecheck`, `test`, run with
+`pnpm --filter @sidewalk/mobile <script>`.
+
+## Layout
+
+| Folder | Contents |
+| --- | --- |
+| `src/components` | UI components, including the push prompt and settings |
+| `src/hooks` | `usePushRegistration` |
+| `src/services` | Push registration state and storage |
+| `src/config` | Feature flags, network constants |
+| `src/features` | Self-contained features (`update`) |
+| `src/utils` | Analytics, platform helpers |
+
+The push flow is: prompt → `usePushRegistration` → `pushRegistrationService`.
+
+## Flags and analytics
+
+`useFlag(name)` reads defaults in `src/config/flags.ts`, overridden by the config
+URL. Development builds show override switches.
+
+`track(event)` only sends events and properties listed here; no provider is
+connected yet.
+
+| Event | Properties |
+| --- | --- |
+| `app_opened` | none |
+| `signup_completed` | none |
+| `report_submitted` | `hasPhoto` |
+| `push_opt_changed` | `optedOut` |
+
+## Troubleshooting
 
 ```bash
 pnpm --filter @sidewalk/mobile lint
@@ -84,16 +79,31 @@ pnpm --filter @sidewalk/mobile typecheck
 pnpm --filter @sidewalk/mobile test
 ```
 
-## Transport security
+## Identifiers and versions
 
-Release builds stop at startup unless `EXPO_PUBLIC_API_URL` is `https`. Android
-cleartext traffic is off, so Android development needs an https tunnel or a
-local override of `usesCleartextTraffic`.
+- iOS bundle identifier and Android package: `works.sidewalk.mobile`. Confirm the
+  organisation owns this before the first store submission.
+- `version` in `app.json` is the user-facing version, bumped by hand per release.
+- Build numbers are held by EAS (`appVersionSource: remote`) and auto-increment.
 
-Certificate pinning is optional and not set up. To add it, pin the API's public
-key with a config plugin such as `react-native-ssl-public-key-pinning`, ship a
-backup pin, and plan rotation before the certificate changes.
+## Over-the-air updates
 
-## Performance
+One-time setup: `npx eas-cli update:configure` adds the project's update URL.
+The runtime version follows `version`, so an update only reaches builds with the
+same app version. Any native change needs a version bump and a new build.
 
-See [docs/mobile-performance.md](../../docs/mobile-performance.md).
+```bash
+npx eas-cli update --channel preview --message "..."
+npx eas-cli update --channel production --message "..."
+```
+
+### Rollback
+
+Republish the last good update to the channel:
+
+```bash
+npx eas-cli update:republish --channel production
+```
+
+Or return users to the code shipped in the binary with
+`npx eas-cli update:roll-back-to-embedded --channel production`.
