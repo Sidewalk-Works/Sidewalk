@@ -3,7 +3,8 @@
     "name": "Sidewalk",
     "slug": "sidewalk",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "works.sidewalk.mobile"
     },
     "android": {
       "adaptiveIcon": {
