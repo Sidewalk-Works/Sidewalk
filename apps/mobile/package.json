@@ -9,7 +9,8 @@
     "android": "expo start --android",
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "jest"
+    "test": "jest",
+    "check:i18n": "node ./scripts/i18n-check.mjs"
   },
   "engines": {
     "node": ">=20"
@@ -21,9 +22,10 @@
     "react-native": "^0.86.0",
     "expo-secure-store": "~56.0.0",
     "expo-constants": "~56.0.27",
-    "expo-localization": "~56.0.0"
+    "expo-notifications": "~56.0.0"
   },
   "devDependencies": {
+    "@testing-library/react-native": "^13.2.0",
     "@types/jest": "^29.5.14",
     "@types/react": "^19.2.3",
     "babel-preset-expo": "^56.0.15",
@@ -42,7 +44,28 @@
   "jest": {
     "preset": "jest-expo",
     "testMatch": [
-      "<rootDir>/src/__tests__/**/*.test.ts?(x)"
+      "<rootDir>/src/**/__tests__/**/*.test.ts?(x)"
+    ],
+    "collectCoverageFrom": [
+      "src/**/*.{ts,tsx}",
+      "!src/**/__tests__/**"
+    ],
+    "coverageReporters": [
+      "text-summary",
+      "lcov"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "lines": 50,
+        "statements": 50,
+        "functions": 40,
+        "branches": 40
+      }
+    },
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "fixtures",
+      "/src/services/__tests__/"
     ]
   }
 }
