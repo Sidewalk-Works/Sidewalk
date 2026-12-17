@@ -1,47 +1,52 @@
-import { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { StatusBar } from "expo-status-bar";
-import { StyleSheet, Text, View } from "react-native";
-import { AnalyticsToggle, loadAnalyticsChoice } from "./src/components/AnalyticsToggle";
-import { FlagOverrides } from "./src/config/FlagOverrides";
-import { loadRemoteFlags } from "./src/config/flags";
-import { UpdateGate } from "./src/features/update/UpdateGate";
-import { track } from "./src/utils/analytics";
+import { StyleSheet, Text, TouchableOpacity } from "react-native";
+import { Onboarding } from "./src/features/onboarding/Onboarding";
+import { hasSeenOnboarding, markOnboardingSeen } from "./src/features/onboarding/onboardingStore";
+import { Screen } from "./src/ui/Screen";
 
-// Point this at a JSON document holding the flags and `minimumMobileVersion`.
-const CONFIG_URL = process.env.EXPO_PUBLIC_CONFIG_URL;
-const APP_VERSION: string = require("./app.json").expo.version;
+// Required inside `__DEV__` so production bundles drop the module entirely.
+const DebugMenu: React.ComponentType<{ onClose: () => void }> | null = __DEV__
+  ? require("./src/features/debug/DebugMenu").default
+  : null;
 
 export default function App() {
+  const [view, setView] = useState<"loading" | "onboarding" | "home" | "debug">("loading");
+
   useEffect(() => {
-    void loadAnalyticsChoice().then(() => track("app_opened"));
-    if (CONFIG_URL) void loadRemoteFlags(CONFIG_URL);
+    void hasSeenOnboarding().then((seen) => setView(seen ? "home" : "onboarding"));
   }, []);
 
+  if (view === "loading") return null;
+  if (view === "onboarding") {
+    return (
+      <Onboarding
+        onDone={() => {
+          setView("home");
+          void markOnboardingSeen();
+        }}
+      />
+    );
+  }
+  if (view === "debug" && DebugMenu) return <DebugMenu onClose={() => setView("home")} />;
+
   return (
-    <UpdateGate url={CONFIG_URL} version={APP_VERSION}>
-      <View style={styles.container}>
-        <Text style={styles.title}>Sidewalk</Text>
-        <Text style={styles.subtitle}>Mobile foundation</Text>
-        <AnalyticsToggle />
-        <FlagOverrides />
-        <StatusBar style="auto" />
-      </View>
-    </UpdateGate>
+    <Screen>
+      <Text style={styles.title} onLongPress={DebugMenu ? () => setView("debug") : undefined}>
+        Sidewalk
+      </Text>
+      <Text style={styles.subtitle}>Mobile foundation</Text>
+      {/* There is no settings screen yet, so the introduction is replayed from here. */}
+      <TouchableOpacity accessibilityRole="button" style={styles.link} onPress={() => setView("onboarding")}>
+        <Text>Show introduction</Text>
+      </TouchableOpacity>
+      <StatusBar style="auto" />
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center"
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: "600"
-  },
-  subtitle: {
-    marginTop: 8,
-    color: "#666"
-  }
+  title: { fontSize: 24, fontWeight: "600", textAlign: "center" },
+  subtitle: { marginTop: 8, color: "#666", textAlign: "center" },
+  link: { marginTop: 24, alignItems: "center", padding: 12 },
 });

@@ -73,6 +73,37 @@ connected yet.
 
 ## Troubleshooting
 
-- Requests fail on a phone: use the LAN IP and allow port 4000 through the firewall.
-- Stale bundle: restart with `pnpm --filter @sidewalk/mobile dev --clear`.
-- Push does not arrive in Expo Go: use a development build.
+```bash
+pnpm --filter @sidewalk/mobile lint
+pnpm --filter @sidewalk/mobile typecheck
+pnpm --filter @sidewalk/mobile test
+```
+
+## Identifiers and versions
+
+- iOS bundle identifier and Android package: `works.sidewalk.mobile`. Confirm the
+  organisation owns this before the first store submission.
+- `version` in `app.json` is the user-facing version, bumped by hand per release.
+- Build numbers are held by EAS (`appVersionSource: remote`) and auto-increment.
+
+## Over-the-air updates
+
+One-time setup: `npx eas-cli update:configure` adds the project's update URL.
+The runtime version follows `version`, so an update only reaches builds with the
+same app version. Any native change needs a version bump and a new build.
+
+```bash
+npx eas-cli update --channel preview --message "..."
+npx eas-cli update --channel production --message "..."
+```
+
+### Rollback
+
+Republish the last good update to the channel:
+
+```bash
+npx eas-cli update:republish --channel production
+```
+
+Or return users to the code shipped in the binary with
+`npx eas-cli update:roll-back-to-embedded --channel production`.
