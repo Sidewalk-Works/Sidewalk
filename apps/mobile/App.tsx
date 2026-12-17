@@ -45,6 +45,14 @@ export default function App() {
   );
 }
 
+export default function App() {
+  return (
+    <ErrorBoundary>
+      <Root />
+    </ErrorBoundary>
+  );
+}
+
 const styles = StyleSheet.create({
   title: { fontSize: 24, fontWeight: "600", textAlign: "center" },
   subtitle: { marginTop: 8, color: "#666", textAlign: "center" },
