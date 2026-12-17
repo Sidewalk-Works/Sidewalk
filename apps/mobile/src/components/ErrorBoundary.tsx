@@ -8,19 +8,9 @@ interface Props { children: ReactNode }
 interface State { hasError: boolean; attempt: number }
 
 export class ErrorBoundary extends Component<Props, State> {
-  public state: State = { hasError: false, attempt: 0 };
-
-  public static getDerivedStateFromError(): Partial<State> {
-    return { hasError: true };
-  }
-
-  // React calls this once per caught error, so each is reported once.
-  public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    captureError(error, errorInfo.componentStack ?? undefined);
-  }
-
-  private retry = () => this.setState(({ attempt }) => ({ hasError: false, attempt: attempt + 1 }));
-
+  public state: State = { hasError: false };
+  public static getDerivedStateFromError(): State { return { hasError: true }; }
+  public componentDidCatch(error: Error, errorInfo: ErrorInfo) { console.error(error, errorInfo); }
   public render() {
     if (this.state.hasError) {
       return (

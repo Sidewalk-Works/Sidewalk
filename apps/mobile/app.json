@@ -3,15 +3,15 @@
     "name": "Sidewalk",
     "slug": "sidewalk",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "works.sidewalk.mobile"
     },
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#ffffff"
       }
     },
-    "plugins": [
-      "@sentry/react-native/expo"
-    ]
+    "orientation": "default",
+    "version": "0.1.0"
   }
 }
