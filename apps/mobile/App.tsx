@@ -1,9 +1,12 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { StatusBar } from "expo-status-bar";
 import { StyleSheet, Text, TouchableOpacity } from "react-native";
 import { Onboarding } from "./src/features/onboarding/Onboarding";
 import { hasSeenOnboarding, markOnboardingSeen } from "./src/features/onboarding/onboardingStore";
 import { Screen } from "./src/ui/Screen";
+import { SettingsScreen } from "./src/features/settings/SettingsScreen";
+import { createMobileClient } from "./src/api/mobileClient";
+import { API_URL } from "./src/config/env";
 
 // Required inside `__DEV__` so production bundles drop the module entirely.
 const DebugMenu: React.ComponentType<{ onClose: () => void }> | null = __DEV__
@@ -11,7 +14,9 @@ const DebugMenu: React.ComponentType<{ onClose: () => void }> | null = __DEV__
   : null;
 
 export default function App() {
-  const [view, setView] = useState<"loading" | "onboarding" | "home" | "debug">("loading");
+  const [view, setView] = useState<"loading" | "onboarding" | "home" | "debug" | "settings" | "privacy">("loading");
+
+  const client = useMemo(() => createMobileClient(API_URL), []);
 
   useEffect(() => {
     void hasSeenOnboarding().then((seen) => setView(seen ? "home" : "onboarding"));
@@ -28,6 +33,8 @@ export default function App() {
       />
     );
   }
+  if (view === "settings") return <Screen><SettingsScreen client={client} /></Screen>;
+  if (view === "privacy") return <Screen><SettingsScreen client={client} initialSection="privacy" /></Screen>;
   if (view === "debug" && DebugMenu) return <DebugMenu onClose={() => setView("home")} />;
 
   return (
@@ -39,6 +46,12 @@ export default function App() {
       {/* There is no settings screen yet, so the introduction is replayed from here. */}
       <TouchableOpacity accessibilityRole="button" style={styles.link} onPress={() => setView("onboarding")}>
         <Text>Show introduction</Text>
+      </TouchableOpacity>
+      <TouchableOpacity accessibilityRole="button" style={styles.link} onPress={() => setView("settings")}>
+        <Text>Settings</Text>
+      </TouchableOpacity>
+      <TouchableOpacity accessibilityRole="button" style={styles.link} onPress={() => setView("privacy")}>
+        <Text>Privacy &amp; permissions</Text>
       </TouchableOpacity>
       <StatusBar style="auto" />
     </Screen>
