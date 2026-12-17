@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   View,
   Text,
@@ -6,6 +6,7 @@ import {
   StyleSheet,
   Modal,
 } from 'react-native';
+import { announceForScreenReader } from '../utils/a11y';
 
 interface PushOptOutDialogProps {
   visible: boolean;
@@ -13,6 +14,8 @@ interface PushOptOutDialogProps {
   onConfirmOptOut: () => void;
   onConfirmOptIn: () => void;
   onCancel: () => void;
+  /** #1609: fade animations are skipped when Reduce Motion is on. */
+  reducedMotion?: boolean;
 }
 
 export function PushOptOutDialog({
@@ -21,6 +24,7 @@ export function PushOptOutDialog({
   onConfirmOptOut,
   onConfirmOptIn,
   onCancel,
+  reducedMotion = false,
 }: PushOptOutDialogProps) {
   const handleConfirm = isCurrentlyOptedOut ? onConfirmOptIn : onConfirmOptOut;
 
@@ -34,10 +38,22 @@ export function PushOptOutDialog({
 
   const confirmLabel = isCurrentlyOptedOut ? 'Re-enable' : 'Yes, Opt Out';
 
+  // #1611: modals announce themselves instead of silently taking focus.
+  useEffect(() => {
+    if (visible) announceForScreenReader(`${title}. ${description}`);
+  }, [visible, title, description]);
+
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType={reducedMotion ? 'none' : 'fade'}
+      onRequestClose={onCancel}
+      accessibilityViewIsModal
+      statusBarTranslucent
+    >
       <View style={styles.overlay}>
-        <View style={styles.dialog}>
+        <View accessible accessibilityLabel={title} style={styles.dialog}>
           <View style={styles.header}>
             <Text style={styles.title}>{title}</Text>
           </View>
@@ -59,7 +75,14 @@ export function PushOptOutDialog({
             >
               <Text style={styles.confirmButtonText}>{confirmLabel}</Text>
             </TouchableOpacity>
-            <TouchableOpacity accessibilityRole="button" style={styles.cancelButton} onPress={onCancel} activeOpacity={0.8}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel="Cancel"
+              accessibilityState={{ disabled: false }}
+              style={styles.cancelButton}
+              onPress={onCancel}
+              activeOpacity={0.8}
+            >
               <Text style={styles.cancelButtonText}>Cancel</Text>
             </TouchableOpacity>
           </View>
