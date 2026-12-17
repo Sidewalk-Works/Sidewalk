@@ -1,0 +1,21 @@
+appId: works.sidewalk.mobile
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- tapOn:
+    id: sign-in-email
+- inputText: ${EMAIL}
+- tapOn:
+    id: sign-in-password
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: sign-in-submit
+# iOS may offer to save the password.
+- tapOn:
+    text: Not Now
+    optional: true
+- extendedWaitUntil:
+    visible: New report
+    timeout: 15000
