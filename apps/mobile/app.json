@@ -9,8 +9,9 @@
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#ffffff"
-      },
-      "package": "works.sidewalk.mobile"
-    }
+      }
+    },
+    "orientation": "default",
+    "version": "0.1.0"
   }
 }

@@ -103,6 +103,8 @@ export function PushOptOutSettings({
             </Text>
           </View>
           <Switch
+            accessibilityRole="switch"
+            accessibilityLabel="Push Notifications"
             value={!registrationState.optOut}
             onValueChange={handleToggle}
             trackColor={{ false: '#cbd5e1', true: '#93c5fd' }}
@@ -128,6 +130,7 @@ export function PushOptOutSettings({
             </Text>
           </View>
           <TouchableOpacity
+            accessibilityRole="button"
             style={styles.revokeButton}
             onPress={handleRevoke}
             activeOpacity={0.8}

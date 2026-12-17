@@ -47,6 +47,7 @@ export function PushRegistrationPrompt({
       <Text style={styles.description}>{description}</Text>
       <View style={styles.actions}>
         <TouchableOpacity
+          accessibilityRole="button"
           style={[styles.primaryButton, isLoading && styles.disabledButton]}
           onPress={handleRegister}
           disabled={isLoading}
@@ -59,7 +60,7 @@ export function PushRegistrationPrompt({
           )}
         </TouchableOpacity>
         {onDismiss && (
-          <TouchableOpacity style={styles.dismissButton} onPress={onDismiss} activeOpacity={0.8}>
+          <TouchableOpacity accessibilityRole="button" style={styles.dismissButton} onPress={onDismiss} activeOpacity={0.8}>
             <Text style={styles.dismissButtonText}>Not now</Text>
           </TouchableOpacity>
         )}
