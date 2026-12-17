@@ -9,7 +9,8 @@
     "android": "expo start --android",
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "jest"
+    "test": "jest",
+    "check:i18n": "node ./scripts/i18n-check.mjs"
   },
   "engines": {
     "node": ">=20"
