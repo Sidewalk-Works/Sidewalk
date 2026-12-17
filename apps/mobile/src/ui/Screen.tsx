@@ -1,19 +1,18 @@
 import React, { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { useScreenProtection } from '../hooks/useScreenProtection';
 
-/** Set `sensitive` on screens showing account or report details. */
-export function Screen({ children, sensitive = false }: { children: ReactNode; sensitive?: boolean }) {
-  const { obscured } = useScreenProtection(sensitive);
+/** Widest the content column gets, so tablets don't stretch phone layouts. */
+export const MAX_CONTENT_WIDTH = 640;
+
+export function Screen({ children }: { children: ReactNode }) {
   return (
-    <View style={styles.screen}>
-      {children}
-      {obscured && <View testID="privacy-cover" style={styles.cover} />}
+    <View style={styles.outer}>
+      <View style={styles.inner}>{children}</View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1 },
-  cover: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: '#ffffff' },
+  outer: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
+  inner: { width: '100%', maxWidth: MAX_CONTENT_WIDTH },
 });

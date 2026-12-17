@@ -1,15 +1,4 @@
-const localStorageMock = (() => {
-  let store: Record<string, string> = {};
-  return {
-    getItem: (key: string) => store[key] ?? null,
-    setItem: (key: string, value: string) => { store[key] = value; },
-    removeItem: (key: string) => { delete store[key]; },
-    clear: () => { store = {}; },
-  };
-})();
-
-Object.defineProperty(globalThis, 'localStorage', { value: localStorageMock });
-
+import { createMemoryStorage, setStorage } from '../storage/storage';
 import {
   getStoredRegistration,
   saveRegistration,
@@ -36,7 +25,7 @@ const mockState: PushRegistrationState = {
 
 describe('pushRegistrationService', () => {
   beforeEach(() => {
-    localStorage.clear();
+    setStorage(createMemoryStorage());
   });
 
   it('stores and retrieves registration state', () => {

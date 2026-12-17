@@ -1,18 +1,17 @@
-import React, { useState, useCallback } from 'react';
+import React from 'react';
 import {
   View,
   Text,
   TouchableOpacity,
   StyleSheet,
   Modal,
-  ActivityIndicator,
 } from 'react-native';
 
 interface PushOptOutDialogProps {
   visible: boolean;
   isCurrentlyOptedOut: boolean;
-  onConfirmOptOut: () => Promise<void> | void;
-  onConfirmOptIn: () => Promise<void> | void;
+  onConfirmOptOut: () => void;
+  onConfirmOptIn: () => void;
   onCancel: () => void;
 }
 
@@ -23,20 +22,7 @@ export function PushOptOutDialog({
   onConfirmOptIn,
   onCancel,
 }: PushOptOutDialogProps) {
-  const [isProcessing, setIsProcessing] = useState(false);
-
-  const handleConfirm = useCallback(async () => {
-    setIsProcessing(true);
-    try {
-      if (isCurrentlyOptedOut) {
-        await onConfirmOptIn();
-      } else {
-        await onConfirmOptOut();
-      }
-    } finally {
-      setIsProcessing(false);
-    }
-  }, [isCurrentlyOptedOut, onConfirmOptOut, onConfirmOptIn]);
+  const handleConfirm = isCurrentlyOptedOut ? onConfirmOptIn : onConfirmOptOut;
 
   const title = isCurrentlyOptedOut
     ? 'Re-enable Push Notifications'
@@ -47,7 +33,6 @@ export function PushOptOutDialog({
     : 'You will no longer receive push notifications. You will still receive in-app notifications. You can re-enable this anytime in settings.';
 
   const confirmLabel = isCurrentlyOptedOut ? 'Re-enable' : 'Yes, Opt Out';
-  const confirmColor = isCurrentlyOptedOut ? '#22c55e' : '#ef4444';
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
@@ -66,18 +51,15 @@ export function PushOptOutDialog({
           </View>
           <View style={styles.actions}>
             <TouchableOpacity
-              style={[styles.confirmButton, { backgroundColor: confirmColor }, isProcessing && styles.disabledButton]}
+              testID="push-opt-confirm"
+              accessibilityRole="button"
+              style={[styles.confirmButton, isCurrentlyOptedOut ? styles.confirmEnable : styles.confirmDisable]}
               onPress={handleConfirm}
-              disabled={isProcessing}
               activeOpacity={0.8}
             >
-              {isProcessing ? (
-                <ActivityIndicator color="#ffffff" size="small" />
-              ) : (
-                <Text style={styles.confirmButtonText}>{confirmLabel}</Text>
-              )}
+              <Text style={styles.confirmButtonText}>{confirmLabel}</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.cancelButton} onPress={onCancel} activeOpacity={0.8}>
+            <TouchableOpacity accessibilityRole="button" style={styles.cancelButton} onPress={onCancel} activeOpacity={0.8}>
               <Text style={styles.cancelButtonText}>Cancel</Text>
             </TouchableOpacity>
           </View>
@@ -142,8 +124,11 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     alignItems: 'center',
   },
-  disabledButton: {
-    opacity: 0.6,
+  confirmEnable: {
+    backgroundColor: '#22c55e',
+  },
+  confirmDisable: {
+    backgroundColor: '#ef4444',
   },
   confirmButtonText: {
     color: '#ffffff',
