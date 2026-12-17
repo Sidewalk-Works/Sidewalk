@@ -168,3 +168,156 @@ export function optIn(apiOptInFn?: (optedOut: boolean) => Promise<void>): void {
   }
   apiOptInFn?.(false);
 }
+
+
+const PENDING_SYNC_KEY = 'sidewalk_push_opt_out_pending_v1';
+const VALUE_MOMENT_KEY = 'sidewalk_value_moment_seen_v1';
+
+/** Local opt-out changes are queued here when the server cannot be reached (#1587). */
+export function setPendingOptOutSync(optedOut: boolean): void {
+  getStorage().setItem(PENDING_SYNC_KEY, String(optedOut));
+}
+
+export function getPendingOptOutSync(): boolean | null {
+  const raw = getStorage().getItem(PENDING_SYNC_KEY);
+  return raw === null ? null : raw === 'true';
+}
+
+export function clearPendingOptOutSync(): void {
+  getStorage().removeItem(PENDING_SYNC_KEY);
+}
+
+/**
+ * On launch the local pending change wins; otherwise the server preference is
+ * adopted so the device converges with the account (#1587).
+ */
+export async function reconcileOptOutOnLaunch(
+  getServerOptOut: () => Promise<boolean>,
+): Promise<boolean> {
+  const pending = getPendingOptOutSync();
+  if (pending !== null) {
+    clearPendingOptOutSync();
+    setOptOutState(pending);
+    return pending;
+  }
+  try {
+    const server = await getServerOptOut();
+    setOptOutState(server);
+    const stored = getStoredRegistration();
+    if (stored) saveRegistration({ ...stored, optOut: server });
+    return server;
+  } catch {
+    return getOptOutState();
+  }
+}
+
+/** Marks that the user reached the value-first moment gating the push prompt (#1585). */
+export function markValueMomentSeen(): void {
+  getStorage().setItem(VALUE_MOMENT_KEY, 'true');
+}
+
+export function hasReachedValueMoment(): boolean {
+  return getStorage().getItem(VALUE_MOMENT_KEY) === 'true';
+}
+
+
+const PENDING_SYNC_KEY = 'sidewalk_push_opt_out_pending_v1';
+const VALUE_MOMENT_KEY = 'sidewalk_value_moment_seen_v1';
+
+/** Local opt-out changes are queued here when the server cannot be reached (#1587). */
+export function setPendingOptOutSync(optedOut: boolean): void {
+  getStorage().setItem(PENDING_SYNC_KEY, String(optedOut));
+}
+
+export function getPendingOptOutSync(): boolean | null {
+  const raw = getStorage().getItem(PENDING_SYNC_KEY);
+  return raw === null ? null : raw === 'true';
+}
+
+export function clearPendingOptOutSync(): void {
+  getStorage().removeItem(PENDING_SYNC_KEY);
+}
+
+/**
+ * On launch the local pending change wins; otherwise the server preference is
+ * adopted so the device converges with the account (#1587).
+ */
+export async function reconcileOptOutOnLaunch(
+  getServerOptOut: () => Promise<boolean>,
+): Promise<boolean> {
+  const pending = getPendingOptOutSync();
+  if (pending !== null) {
+    clearPendingOptOutSync();
+    setOptOutState(pending);
+    return pending;
+  }
+  try {
+    const server = await getServerOptOut();
+    setOptOutState(server);
+    const stored = getStoredRegistration();
+    if (stored) saveRegistration({ ...stored, optOut: server });
+    return server;
+  } catch {
+    return getOptOutState();
+  }
+}
+
+/** Marks that the user reached the value-first moment gating the push prompt (#1585). */
+export function markValueMomentSeen(): void {
+  getStorage().setItem(VALUE_MOMENT_KEY, 'true');
+}
+
+export function hasReachedValueMoment(): boolean {
+  return getStorage().getItem(VALUE_MOMENT_KEY) === 'true';
+}
+
+
+const PENDING_SYNC_KEY = 'sidewalk_push_opt_out_pending_v1';
+const VALUE_MOMENT_KEY = 'sidewalk_value_moment_seen_v1';
+
+/** Local opt-out changes are queued here when the server cannot be reached (#1587). */
+export function setPendingOptOutSync(optedOut: boolean): void {
+  getStorage().setItem(PENDING_SYNC_KEY, String(optedOut));
+}
+
+export function getPendingOptOutSync(): boolean | null {
+  const raw = getStorage().getItem(PENDING_SYNC_KEY);
+  return raw === null ? null : raw === 'true';
+}
+
+export function clearPendingOptOutSync(): void {
+  getStorage().removeItem(PENDING_SYNC_KEY);
+}
+
+/**
+ * On launch the local pending change wins; otherwise the server preference is
+ * adopted so the device converges with the account (#1587).
+ */
+export async function reconcileOptOutOnLaunch(
+  getServerOptOut: () => Promise<boolean>,
+): Promise<boolean> {
+  const pending = getPendingOptOutSync();
+  if (pending !== null) {
+    clearPendingOptOutSync();
+    setOptOutState(pending);
+    return pending;
+  }
+  try {
+    const server = await getServerOptOut();
+    setOptOutState(server);
+    const stored = getStoredRegistration();
+    if (stored) saveRegistration({ ...stored, optOut: server });
+    return server;
+  } catch {
+    return getOptOutState();
+  }
+}
+
+/** Marks that the user reached the value-first moment gating the push prompt (#1585). */
+export function markValueMomentSeen(): void {
+  getStorage().setItem(VALUE_MOMENT_KEY, 'true');
+}
+
+export function hasReachedValueMoment(): boolean {
+  return getStorage().getItem(VALUE_MOMENT_KEY) === 'true';
+}

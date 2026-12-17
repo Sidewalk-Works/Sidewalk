@@ -7,6 +7,9 @@ import {
   optOut as optOutService,
   optIn as optInService,
   getOptOutState,
+  clearPendingOptOutSync,
+  reconcileOptOutOnLaunch,
+  setPendingOptOutSync,
 } from '../services/pushRegistrationService';
 import { useLatest } from './useLatest';
 
@@ -20,6 +23,7 @@ interface UsePushRegistrationOptions {
   apiRegisterFn?: (data: { deviceToken: string; platform: string; optIn: boolean; registeredAtIso: string }) => Promise<void>;
   apiUnregisterFn?: (deviceToken: string) => Promise<void>;
   apiOptOutFn?: (optedOut: boolean) => Promise<void>;
+  apiGetOptOutFn?: () => Promise<boolean>;
   isOnline?: () => boolean;
   subscribeOnline?: (listener: () => void) => () => void;
 }
@@ -74,6 +78,14 @@ export function usePushRegistration(
     const stored = getStoredRegistration();
     if (stored) setState(stored);
     setIsOptedOut(getOptOutState());
+    void reconcileOptOutOnLaunch(async () => {
+      const getServer = latest.current.apiGetOptOutFn;
+      return getServer ? await getServer() : getOptOutState();
+    }).then(() => {
+      if (!mounted.current) return;
+      setState(getStoredRegistration());
+      setIsOptedOut(getOptOutState());
+    });
     return () => {
       mounted.current = false;
     };
@@ -84,6 +96,7 @@ export function usePushRegistration(
     if (!action || !latest.current.apiOptOutFn) {
       if (action && !latest.current.apiOptOutFn) {
         pendingAction.current = null;
+        clearPendingOptOutSync();
         if (mounted.current) {
           setSyncStatus('idle');
           setSyncError(undefined);
@@ -105,6 +118,7 @@ export function usePushRegistration(
       await latest.current.apiOptOutFn(action.optedOut);
       if (pendingAction.current === action) {
         pendingAction.current = null;
+        clearPendingOptOutSync();
       }
       if (mounted.current) {
         setSyncStatus('idle');
@@ -173,6 +187,7 @@ export function usePushRegistration(
       }
 
       pendingAction.current = { optedOut };
+      setPendingOptOutSync(optedOut);
       setSyncStatus('pending');
       setSyncError(undefined);
       void flushPendingAction();

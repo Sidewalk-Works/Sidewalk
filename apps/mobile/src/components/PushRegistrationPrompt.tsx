@@ -13,6 +13,8 @@ interface PushRegistrationPromptProps {
   onDismiss?: () => void;
   title?: string;
   description?: string;
+  /** #1585: the prompt is not shown until the user has reached a value-first moment. */
+  valueMomentReached?: boolean;
 }
 
 export function PushRegistrationPrompt({
@@ -20,8 +22,11 @@ export function PushRegistrationPrompt({
   onDismiss,
   title = 'Enable Push Notifications',
   description = 'Stay informed about civic activity in your neighborhood. We will only send you alerts you care about.',
+  valueMomentReached = true,
 }: PushRegistrationPromptProps) {
   const [isLoading, setIsLoading] = useState(false);
+
+  if (!valueMomentReached) return null;
 
   const handleRegister = useCallback(async () => {
     setIsLoading(true);
