@@ -16,20 +16,20 @@
     "node": ">=20"
   },
   "dependencies": {
-    "expo": "^56.0.12",
-    "expo-status-bar": "^56.0.4",
+    "expo": "^58.1.4",
+    "expo-status-bar": "^58.0.6",
     "react": "^19.2.3",
     "react-native": "^0.86.0",
-    "expo-secure-store": "~56.0.0",
-    "expo-constants": "~56.0.27",
-    "expo-notifications": "~56.0.0"
+    "expo-secure-store": "~58.0.4",
+    "expo-constants": "~58.0.16",
+    "expo-notifications": "~58.1.12"
   },
   "devDependencies": {
     "@testing-library/react-native": "^13.2.0",
     "@types/jest": "^29.5.14",
     "@types/react": "^19.2.3",
-    "babel-preset-expo": "^56.0.15",
-    "jest-expo": "^56.0.5",
+    "babel-preset-expo": "^58.0.31",
+    "jest-expo": "^58.0.17",
     "react-test-renderer": "^19.2.3",
     "typescript": "^5.6.3",
     "eslint": "^9.27.0",
