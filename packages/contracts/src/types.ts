@@ -266,3 +266,39 @@ export interface ModerationActionDto {
   reportReference: string;
   createdAt: string;
 }
+
+export type CertificateStatus = "PENDING" | "CONFIRMED" | "FAILED";
+
+/** A digest of one resolution verification, published to Stellar. It proves publication, not that a repair happened. */
+export interface ResolutionCertificateDto {
+  id: string;
+  status: CertificateStatus;
+  network: "testnet";
+  publisherPublicKey: string;
+  dataKey: string;
+  /** SHA-256 of `payload`, hex. */
+  digest: string;
+  /** The exact canonical JSON that was hashed, so anyone can recompute the digest. */
+  payload: string;
+  /** Only present once the transaction is confirmed on the ledger. */
+  transactionHash: string | null;
+  explorerUrl: string | null;
+  verifiedAt: string;
+  confirmedAt: string | null;
+  failureMessage: string | null;
+  /** False when the report has since been reopened or verified again. */
+  current: boolean;
+}
+
+export interface ReportCertificatesDto {
+  /** Newest first. Empty when nothing was certified. */
+  items: ResolutionCertificateDto[];
+}
+
+export interface CertificateVerificationDto {
+  /** UNAVAILABLE means the check could not be run; it says nothing either way about the certificate. */
+  result: "MATCH" | "MISMATCH" | "UNAVAILABLE" | "NOT_ANCHORED";
+  message: string;
+  checks: Array<{ label: string; passed: boolean }>;
+  checkedAt: string;
+}

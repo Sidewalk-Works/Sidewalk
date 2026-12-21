@@ -6,6 +6,7 @@ import request from "supertest";
 import sharp from "sharp";
 import { configureApp } from "../src/bootstrap";
 import { AppModule } from "../src/app.module";
+import { STELLAR_GATEWAY, type StellarGateway } from "../src/certificates/stellar.gateway";
 import { PrismaService } from "../src/prisma/prisma.service";
 import {
   EMAIL_PROVIDER,
@@ -82,6 +83,7 @@ export async function createApp(
   options: {
     rateLimitMultiplier?: number;
     storage?: StorageProvider;
+    stellar?: StellarGateway;
     env?: Record<string, string>;
   } = {}
 ): Promise<TestApp> {
@@ -95,6 +97,8 @@ export async function createApp(
   let builder = Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(EMAIL_PROVIDER)
     .useValue(email);
+  if (options.stellar)
+    builder = builder.overrideProvider(STELLAR_GATEWAY).useValue(options.stellar);
   if (options.storage) builder = builder.overrideProvider(STORAGE).useValue(options.storage);
   const moduleRef = await builder.compile();
   const app = moduleRef.createNestApplication({ bufferLogs: false });
@@ -112,6 +116,7 @@ export async function createApp(
 export async function resetDatabase(prisma: PrismaService): Promise<void> {
   const tables = [
     "RateLimitBucket",
+    "ResolutionCertificate",
     "OfficialResponse",
     "ReportOrganization",
     "OrganizationDocument",

@@ -144,6 +144,15 @@ enum NotificationType {
   ORGANIZATION
 }
 
+enum CertificateStatus {
+  /// Recorded with the verification; not yet confirmed on Stellar.
+  PENDING
+  /// The transaction carrying the digest succeeded on the ledger.
+  CONFIRMED
+  /// Anchoring did not happen. The Sidewalk verification stands regardless.
+  FAILED
+}
+
 enum ActivityType {
   SUBMITTED
   STATUS_CHANGED
@@ -370,6 +379,7 @@ model Report {
   notifications     Notification[]
   organizations     ReportOrganization[]
   officialResponses OfficialResponse[]
+  certificates      ResolutionCertificate[]
 
   @@unique([reporterId, clientRequestId])
   @@index([moderationState, status, lastActivityAt(sort: Desc)])
@@ -464,6 +474,7 @@ model ActivityEvent {
 
   report Report @relation(fields: [reportId], references: [id], onDelete: Cascade)
   actor  User?  @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  certificate ResolutionCertificate?
 
   @@index([reportId, createdAt])
   @@index([createdAt])
@@ -869,4 +880,36 @@ model ReportOrganization {
 
   @@unique([reportId, organizationId])
   @@index([organizationId, status])
+}
+
+/// One certificate per resolution-verification event. Only the digest of `payload` is published to Stellar.
+model ResolutionCertificate {
+  id                 String            @id @default(uuid()) @db.Uuid
+  reportId           String            @db.Uuid
+  /// The RESOLUTION_VERIFIED activity event. Unique, so one verification can never be certified twice.
+  eventId            String            @unique @db.Uuid
+  network            String
+  publisherPublicKey String
+  dataKey            String
+  /// The exact canonical JSON that was hashed. Holds no personal data.
+  payload            String
+  /// SHA-256 of `payload`, lower-case hex.
+  digest             String
+  status             CertificateStatus @default(PENDING)
+  /// Saved before submission, so an unanswered submission can be looked up instead of sent twice.
+  transactionHash    String?           @unique
+  signedXdr          String?
+  validUntil         DateTime?
+  /// Held by whichever request is submitting, so two cannot submit the same certificate at once.
+  lockedUntil        DateTime?
+  attempts           Int               @default(0)
+  lastError          String?
+  confirmedAt        DateTime?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  report Report        @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  event  ActivityEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([reportId, createdAt])
 }
