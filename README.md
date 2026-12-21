@@ -2,7 +2,7 @@
 
 **A civic reporting platform that helps communities report public issues and follow their progress.**
 
-[Website](<https://oursidewalk.vercel.app>)
+[Website](https://oursidewalk.vercel.app)
 
 ## About
 
@@ -59,14 +59,14 @@ Start with `.env.example` and configure the database, application origins, authe
 
 ## Available Commands
 
-| Command | Description |
-| --- | --- |
-| `pnpm setup` | Set up the local development environment. |
-| `pnpm dev` | Start the API and web applications. |
-| `pnpm worker` | Run the background email worker. |
-| `pnpm build` | Build the applications. |
-| `pnpm test` | Run the test suite. |
-| `pnpm test:e2e` | Run browser end-to-end tests. |
+| Command         | Description                               |
+| --------------- | ----------------------------------------- |
+| `pnpm setup`    | Set up the local development environment. |
+| `pnpm dev`      | Start the API and web applications.       |
+| `pnpm worker`   | Run the background email worker.          |
+| `pnpm build`    | Build the applications.                   |
+| `pnpm test`     | Run the test suite.                       |
+| `pnpm test:e2e` | Run browser end-to-end tests.             |
 
 Check the root and application `package.json` files for the complete, current command list.
 
