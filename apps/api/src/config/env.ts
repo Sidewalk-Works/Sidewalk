@@ -1,4 +1,5 @@
 import path from "node:path";
+import { StrKey } from "@stellar/stellar-sdk";
 import { config as loadDotenv } from "dotenv";
 import { z } from "zod";
 import { parseOutboxKeys } from "../email/outbox-crypto";
@@ -83,7 +84,15 @@ const schema = z
     GEOCODER_PROVIDER: z.enum(["nominatim", "none"]).default("nominatim"),
     GEOCODER_BASE_URL: z.string().url().default("https://nominatim.openstreetmap.org"),
     GEOCODER_CONTACT: z.string().default("set-GEOCODER_CONTACT@example.invalid"),
-    GEOCODER_COUNTRY_CODES: z.string().default("ng")
+    GEOCODER_COUNTRY_CODES: z.string().default("ng"),
+
+    /** Anchors a digest of each verified resolution to Stellar. Off unless switched on. */
+    STELLAR_CERTIFICATES_ENABLED: bool.default(false),
+    /** Only Testnet is supported; anything else is refused at startup rather than silently used. */
+    STELLAR_NETWORK: z.enum(["testnet"]).default("testnet"),
+    /** Secret seed of the publisher account. API process only: never log it, never expose it to the web app. */
+    STELLAR_SECRET_KEY: z.string().optional(),
+    STELLAR_HORIZON_URL: z.string().url().default("https://horizon-testnet.stellar.org")
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV === "production") {
@@ -167,6 +176,17 @@ const schema = z
             "The public OpenStreetMap Nominatim server must not be used in production. Point GEOCODER_BASE_URL at your own instance or a commercial provider, or set GEOCODER_PROVIDER=none."
         });
       }
+    }
+    if (
+      env.STELLAR_CERTIFICATES_ENABLED &&
+      !StrKey.isValidEd25519SecretSeed(env.STELLAR_SECRET_KEY ?? "")
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["STELLAR_SECRET_KEY"],
+        message:
+          "A valid Stellar secret seed (starts with S) is required when STELLAR_CERTIFICATES_ENABLED=true"
+      });
     }
     const { keys, problems } = parseOutboxKeys(env.OUTBOX_ENCRYPTION_KEYS);
     for (const message of problems)

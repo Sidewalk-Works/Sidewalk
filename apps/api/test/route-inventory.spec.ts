@@ -65,6 +65,9 @@ const PUBLIC_ROUTES = [
   "GET /reports",
   "GET /reports/stats",
   "GET /reports/:reference",
+  // Certificates hold only digests and follow the report's visibility rule. The verification is rate limited.
+  "GET /reports/:reference/certificates",
+  "GET /reports/:reference/certificates/:id/verification",
   "GET /reports/:reference/comments",
   "GET /reports/map",
   "POST /auth/login",
@@ -134,6 +137,7 @@ describe("Route inventory: every endpoint's access rules are deliberate", () => 
       "POST /reports/:reference/comments",
       "POST /reports/:reference/flags",
       "POST /reports/:reference/evidence",
+      "POST /reports/:reference/certificates/:id/retry",
       "POST /users/me/password",
       "POST /admin/email-outbox/:id/retry",
       "POST /organization-applications",

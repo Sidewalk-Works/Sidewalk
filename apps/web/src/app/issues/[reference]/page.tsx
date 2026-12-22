@@ -7,6 +7,7 @@ import {
   VERIFICATION_INFO,
   type CommentDto,
   type Paginated,
+  type ReportCertificatesDto,
   type ReportDetailDto
 } from "@sidewalk/contracts";
 import { ConnectOrganization } from "@/components/organizations/connect-organization";
@@ -14,6 +15,7 @@ import { OrganizationPanel } from "@/components/organizations/organization-panel
 import { ReportOrganizations } from "@/components/organizations/report-organizations";
 import { ResponseCard } from "@/components/organizations/response-card";
 import { StaffConnections } from "@/components/organizations/staff-connections";
+import { CertificateCard } from "@/components/report/certificate-card";
 import { CommentSection } from "@/components/report/comments";
 import { EvidenceGallery } from "@/components/report/evidence-gallery";
 import { FlagDialog } from "@/components/report/flag-dialog";
@@ -61,6 +63,11 @@ export default async function ReportPage({ params }: { params: Promise<Params> }
   const { reference } = await params;
   const [{ report, comments }, user] = await Promise.all([load(reference), getSession()]);
   const hidden = report.moderationState && report.moderationState !== "VISIBLE";
+  // An extra: if it cannot be loaded, the report page must still work, and claim no certificate.
+  const certificates = await serverFetch<ReportCertificatesDto>(
+    `/reports/${report.reference}/certificates`,
+    { allow404: false }
+  ).catch(() => ({ items: [] }) as ReportCertificatesDto);
   const resolutionShown = report.status === "RESOLVED" || report.resolutionEvidence.length > 0;
 
   return (
@@ -202,6 +209,14 @@ export default async function ReportPage({ params }: { params: Promise<Params> }
                 </p>
               )}
             </section>
+          )}
+
+          {certificates.items.length > 0 && (
+            <CertificateCard
+              reference={report.reference}
+              items={certificates.items}
+              isStaff={report.viewer.isStaff}
+            />
           )}
 
           <ReportOrganizations items={report.organizations} />

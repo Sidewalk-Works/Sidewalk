@@ -18,6 +18,7 @@ import {
 } from "@sidewalk/contracts";
 import { ActivityService } from "../activity/activity.service";
 import { AuditService } from "../audit/audit.service";
+import { CertificatesService } from "../certificates/certificates.service";
 import { AppError } from "../common/app-error";
 import { type AuthUser, assertVerifiedEmail, isStaff } from "../common/auth-types";
 import { paginate } from "../common/utils/pagination";
@@ -48,7 +49,8 @@ export class ReportsService {
     private readonly audit: AuditService,
     private readonly notifications: NotificationsService,
     private readonly organizations: OfficialResponsesReader,
-    private readonly orgNotifier: OrganizationNotifier
+    private readonly orgNotifier: OrganizationNotifier,
+    private readonly certificates: CertificatesService
   ) {}
 
   // ───────────────────────────── discovery ─────────────────────────────
@@ -819,7 +821,7 @@ export class ReportsService {
     });
     if (!found) throw AppError.notFound("We could not find that report.");
 
-    await this.prisma.$transaction(async (tx) => {
+    const certificateId = await this.prisma.$transaction(async (tx) => {
       // Lock the report row so the evidence, the claim and the verification are judged as one consistent
       // snapshot: evidence removal takes the same lock, so proof cannot vanish while we are verifying.
       await tx.$queryRaw`SELECT id FROM "Report" WHERE id = ${found.id}::uuid FOR UPDATE`;
@@ -831,7 +833,7 @@ export class ReportsService {
             orderBy: { createdAt: "desc" },
             take: 1
           },
-          evidence: { where: { kind: "RESOLUTION" }, select: { uploaderId: true } }
+          evidence: { where: { kind: "RESOLUTION" }, select: { uploaderId: true, sha256: true } }
         }
       });
       if (report.moderationState !== "VISIBLE")
@@ -938,7 +940,16 @@ export class ReportsService {
         },
         tx
       );
+      return this.certificates.createPending(tx, {
+        reportId: report.id,
+        reportReference: reference,
+        eventId: verifiedEvent.id,
+        verifiedAt: verifiedEvent.createdAt,
+        evidenceSha256: report.evidence.map((e) => e.sha256)
+      });
     });
+    // Only after the commit: the verification stands whatever happens on the Stellar side.
+    if (certificateId) await this.certificates.anchor(certificateId);
     return this.getDetail(reference, user);
   }
 
