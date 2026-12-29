@@ -8,7 +8,7 @@
     "node": ">=20.19"
   },
   "scripts": {
-    "setup": "node scripts/init-env.mjs && pnpm install && pnpm infra:up && pnpm --filter @sidewalk/contracts build && pnpm db:migrate && pnpm db:seed",
+    "setup": "node scripts/init-env.mjs && pnpm install && pnpm infra:up && pnpm --filter @sidewalk/contracts build && pnpm db:generate && pnpm db:migrate && pnpm db:seed",
     "infra:up": "docker compose up -d --wait",
     "infra:down": "docker compose down",
     "dev": "pnpm --filter @sidewalk/contracts build && concurrently -n api,web -c blue,magenta \"pnpm --filter @sidewalk/api dev\" \"pnpm --filter @sidewalk/web dev\"",
