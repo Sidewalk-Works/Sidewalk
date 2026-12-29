@@ -295,7 +295,17 @@ The publisher account keeps a single data entry that each certificate overwrites
 
 ### Verified examples
 
-Two certificates made from synthetic reports are confirmed on Stellar Testnet. Their transaction hashes, digests, Stellar Expert links and certificate text are in the [Stellar resolution certificates guide](docs/stellar-resolution-certificates.md#verified-synthetic-testnet-examples).
+Two certificates made from synthetic reports ("Synthetic demo: pothole on a test street": no real people, places or data) are confirmed on Stellar Testnet. For example:
+
+| Item                | Value                                                                                                                                                                             |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Transaction         | [`3b74d3bbb1c0860111e8952cca525918294d5c5e7decd8fe3252e61004a26515`](https://stellar.expert/explorer/testnet/tx/3b74d3bbb1c0860111e8952cca525918294d5c5e7decd8fe3252e61004a26515) |
+| Ledger              | 6348915                                                                                                                                                                           |
+| Operation           | one `manage_data`, key `sidewalk.cert.v1`                                                                                                                                         |
+| Digest (SHA-256)    | `cebc81238dab1807f395dfe51db113ce296558b1e120dbd4c4fc170e7465a5de`                                                                                                                |
+| Publisher (Testnet) | `GAIDB4LXKLYGDKQDKMXMDEAQUREGUQWM6RU3COZQCH55M6J7SXAQUJDZ`                                                                                                                        |
+
+The second example, its certificate text and the steps to check both yourself are in the [Stellar resolution certificates guide](docs/stellar-resolution-certificates.md#verified-synthetic-testnet-examples). Stellar occasionally resets Testnet, so these transactions may eventually disappear from it.
 
 ### Limitations
 
@@ -356,8 +366,6 @@ Sidewalk is an independent open-source project. It is developed, demonstrated an
 
 - **Stellar Hacks: Full Orbit:** the Stellar resolution certificate integration was built and shown in this programme.
 - **Stellar Waves** and **Drips:** programmes through which Sidewalk is being showcased and extended.
-
-Programme-specific working notes live under [`docs/hackathon`](docs/hackathon). Nothing in the application depends on any of these programmes.
 
 ## License
 
