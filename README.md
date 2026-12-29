@@ -143,6 +143,7 @@ pnpm env:init                                  # creates .env from .env.example 
 pnpm install                                   # installs all workspace dependencies
 pnpm infra:up                                  # docker compose up -d --wait: PostgreSQL, S3 storage, Mailpit
 pnpm --filter @sidewalk/contracts build        # builds the shared package
+pnpm db:generate                               # generates the Prisma client
 pnpm db:migrate                                # applies database migrations
 pnpm db:seed                                   # loads synthetic development data
 ```
@@ -156,7 +157,7 @@ Provide a PostgreSQL 17 server and edit `.env` before migrating:
 1. Create the databases `sidewalk`, `sidewalk_test` and `sidewalk_e2e` (see `docker/postgres-init.sql`; the last two are used by tests) with a role that owns them, and set `DATABASE_URL`.
 2. Set `STORAGE_DRIVER=local` (and keep `LOCAL_STORAGE_DIR`) if you have no S3-compatible store.
 3. Set `SMTP_HOST` and `SMTP_PORT` to a mail server or sink, or accept that emails will fail to send.
-4. Run `pnpm env:init`, `pnpm install`, `pnpm --filter @sidewalk/contracts build`, `pnpm db:migrate`, `pnpm db:seed`.
+4. Run `pnpm env:init`, `pnpm install`, `pnpm --filter @sidewalk/contracts build`, `pnpm db:generate`, `pnpm db:migrate`, `pnpm db:seed`.
 
 The test commands expect the test databases at the address in `.env.test`.
 
